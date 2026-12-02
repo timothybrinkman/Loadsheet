@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a3121c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Log">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Driver Daily Log</title>
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#111418;--mut:#5b6270;--line:#d5d9e0;--red:#a3121c;--off:#1d4ed8;--sb:#6d28d9;--dr:#15803d;--on:#b45309;--bad:#b91c1c;--gridc:#e0868c;--path:#111418;--soft:#f6f7f9}
+.dark{--bg:#0d1015;--card:#181d25;--ink:#f1f3f6;--mut:#9aa3b2;--line:#2b333f;--gridc:#7b3940;--path:#f1f3f6;--soft:#11151b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+#hdr{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;display:flex;align-items:center;gap:8px;min-height:64px}
+#hdr h1{font-size:20px;margin:0;flex:1}
+.dnav{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.dnav button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:12px;min-width:48px;height:48px;font-size:24px;font-weight:700}
+.dnav .dt{flex:1;text-align:center;font-weight:700;font-size:17px;line-height:1.15;min-width:0}
+.dnav .dt small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.dnav .today{font-size:14px;padding:0 10px}
+.saved{font-size:12px;opacity:.9;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:12px 12px calc(100px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card.warn{border:2px solid var(--bad);color:var(--bad);font-weight:600}
+.card.note{color:var(--mut)}
+h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 10px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mut{color:var(--mut)}.tiny{font-size:13px}.badtxt{color:var(--bad)}
+.btn{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.wide{width:100%;margin-top:10px}
+.btn.big{min-height:80px;font-size:22px;width:100%}
+.btn.sm{min-height:48px;font-size:15px;padding:0 12px}
+.row{display:flex;gap:8px;align-items:center}.row>input,.row>select{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:10px 0 0}
+input,select,textarea{display:block;width:100%;min-height:52px;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:18px;font-family:inherit}
+textarea{min-height:84px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}.chk input{width:26px;min-height:26px;height:26px;margin:0}
+.st-OFF{--c:var(--off)}.st-SB{--c:var(--sb)}.st-D{--c:var(--dr)}.st-ON{--c:var(--on)}
+.pill{display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px}
+.curline{font-size:17px;font-weight:600}
+.stbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stb{min-height:78px;border-radius:16px;border:3px solid var(--c);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px}
+.stb small{font-size:12px;color:var(--mut);font-weight:500}
+.stb.on{background:var(--c);color:#fff}.stb.on small{color:#fff}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meter .ml{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);gap:4px}.meter .ml b{color:var(--ink);font-size:16px}
+.bar{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--dr)}
+.meter.low .bar i{background:#d97706}.meter.bad .bar i,.meter.over .bar i{background:var(--bad)}.meter.over .ml b{color:var(--bad)}
+svg.grid{width:100%;height:auto;display:block;touch-action:manipulation}
+.grid .bx{fill:none;stroke:var(--gridc);stroke-width:1}.grid .tk{stroke:var(--gridc);stroke-width:1}
+.grid .gl{font-size:11px;fill:var(--mut);text-anchor:middle}.grid .rl{font-size:12px;font-weight:700;text-anchor:start}
+.grid .pth{fill:none;stroke:var(--path);stroke-width:3.5;stroke-linejoin:round}.grid .tt{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:end}
+.grid .now{stroke:var(--red);stroke-width:2;stroke-dasharray:4 3}
+.tot4{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font-size:15px}.tot4 div{display:flex;align-items:center}.tot4 b{margin-left:auto}
+.rlist{display:flex;flex-direction:column}
+.rrow{display:grid;grid-template-columns:78px auto 1fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);min-height:52px}
+.rrow:not(.carry){cursor:pointer}.rrow.carry{opacity:.7}
+.rt{font-weight:700;font-size:15px}.rl small{display:block;color:var(--mut);font-size:13px}
+.signed{display:flex;gap:12px;align-items:center;font-size:14px}.signed img{height:50px;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.list .it{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer;min-height:60px}
+.list .it:last-child{border-bottom:0}
+.list .it .tx{flex:1;min-width:0}.list .it .tx b{display:block}.list .it .tx span{color:var(--mut);font-size:14px}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--soft);border:1px solid var(--line);flex:none}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;background:var(--soft);border:1px solid var(--line)}
+.badge.ok{background:#dcfce7;color:#14532d;border-color:#86efac}.badge.bad{background:#fee2e2;color:#7f1d1d;border-color:#fca5a5}.badge.fix{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}.badge.todo{background:#fef3c7;color:#78350f;border-color:#fcd34d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats div{background:var(--soft);border-radius:12px;padding:10px 4px}.stats b{display:block;font-size:20px}.stats span{font-size:12px;color:var(--mut)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}table.t td,table.t th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}table.t td:last-child,table.t th:last-child{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.seg4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segb{min-height:56px;border-radius:14px;border:3px solid var(--c,var(--line));background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
+.segb.on{background:var(--c,var(--ink));color:#fff}
+.dvres{margin-top:12px;padding:12px;border-radius:12px;font-weight:700}
+.dvres.ok{background:#dcfce7;color:#14532d}.dvres.bad{background:#fee2e2;color:#7f1d1d}
+canvas.pad{width:100%;height:150px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none;display:block;margin-top:6px}
+.phstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.ph{position:relative;flex:none}.ph img{width:110px;height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.ph button{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px}
+.actions{display:flex;gap:10px;margin-top:18px;position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(6px + env(safe-area-inset-bottom))}.actions .btn{flex:1}
+nav.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.nav button{border:0;background:none;color:var(--mut);height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600}
+nav.nav button svg{width:26px;height:26px}
+nav.nav button.on{color:var(--red)}
+.dark nav.nav button.on{color:#ff6b74}
+#back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:20px 20px 0 0;max-height:92vh;overflow-y:auto;padding:18px 16px 0;display:none;max-width:720px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+body.sheet #back,body.sheet #sheet{display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;background:#111;color:#fff;border-radius:14px;padding:12px 16px;display:none;align-items:center;gap:14px;max-width:92vw;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast button{background:none;border:0;color:#ffb4b9;font-weight:800;font-size:15px;min-height:40px}
+#viewer{position:fixed;inset:0;background:#000;z-index:40;display:none;overflow:auto}
+#viewer img{width:100%;display:block}
+#viewer button{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:10px;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:24px}
+#printArea{display:none}
+.hidden{display:none!important}
+@media (min-width:700px){.meters{grid-template-columns:repeat(4,1fr)}.stbtns{grid-template-columns:repeat(4,1fr)}.seg4{grid-template-columns:repeat(4,1fr)}}
+@media print{
+ body.printing #hdr,body.printing main,body.printing nav,body.printing #toast,body.printing #sheet,body.printing #back{display:none!important}
+ body.printing{background:#fff;color:#000}
+ body.printing #printArea{display:block}
+ .pp{page-break-after:always;font:11px/1.3 Arial,sans-serif;color:#000;padding:4px}
+ .pp:last-child{page-break-after:auto}
+ .pp h1{color:#a3121c;font-size:20px;margin:0}
+ .pp .hd{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:6px 0}
+ .pp .f{border-bottom:1px solid #a3121c;padding:2px 0;min-height:18px}.pp .f span{display:block;font-size:8px;color:#a3121c;text-transform:uppercase}
+ .pp svg.grid{--gridc:#c2323c;--path:#000;--mut:#a3121c;--ink:#000}
+ .pp .grid .rl{fill:#a3121c}
+ .pp table{width:100%;border-collapse:collapse;margin-top:6px}.pp td,.pp th{border:1px solid #c2323c;padding:3px 4px;text-align:left;font-size:10px}
+ .pp .sec{color:#a3121c;font-weight:700;margin-top:10px;font-size:12px}
+ .pp img.sig{height:36px}
+}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="main"></main>
+<nav class="nav">
+ <button data-v="log" onclick="go('log')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v16"/><path d="M10 14h3v3h4"/></svg>Log</button>
+ <button data-v="dvir" onclick="go('dvir')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6v3H9z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M8.5 13l2.5 2.5 4.5-5"/></svg>Inspection</button>
+ <button data-v="fuel" onclick="go('fuel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 9h6"/><path d="M14 8h2a2 2 0 012 2v7a1.5 1.5 0 003 0V9l-3-3"/></svg>Fuel</button>
+ <button data-v="more" onclick="go('more')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>More</button>
+</nav>
+<div id="back" onclick="sheetBackdrop()"></div>
+<div id="sheet"></div>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn"></button></div>
+<div id="viewer" onclick="closeViewer()"><img id="viewerImg" alt="Receipt photo"><button aria-label="Close">✕</button></div>
+<div id="printArea"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden" onchange="camChange(this)">
+<input type="file" id="gal" accept="image/*" class="hidden" onchange="camChange(this)">
+<input type="file" id="restoreIn" accept="application/json,.json" class="hidden" onchange="restore(this)">
+
+<script>
+'use strict';
+const VERSION='1.0.0';
+const KEY='dailylog.v1';
+const ST={OFF:{n:'Off Duty',a:'OFF'},SB:{n:'Sleeper',a:'SB'},D:{n:'Driving',a:'DR'},ON:{n:'On Duty',a:'ON'}};
+const ORDER=['OFF','SB','D','ON'];
+const NOTES=['Pre-trip','Post-trip','Loading','Unloading','Fuel','Break','Scale','Shop / repair','Waiting'];
+const DV_ITEMS=['Service brakes','Parking brake','Air lines & hoses','Steering','Lights & reflectors','Tires','Wheels & rims','Horn','Wipers','Mirrors','Fifth wheel / coupling','Pintle / pup hitch','Safety chains','Suspension','Frame & body','Exhaust','Leaks (oil/fuel/coolant)','Emergency equipment','Dump box / hoist','Tarp'];
+const STATES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const PAY=['Fuel card','Company card','Cash','Personal (reimburse)'];
+const TOWNS=[['Columbus','NE',41.4297,-97.3684],['Schuyler','NE',41.4472,-97.0598],['Fremont','NE',41.4333,-96.4981],['Norfolk','NE',42.0283,-97.417],['Grand Island','NE',40.925,-98.342],['Kearney','NE',40.6993,-99.0832],['Lincoln','NE',40.8136,-96.7026],['Omaha','NE',41.2565,-95.9345],['York','NE',40.868,-97.592],['Seward','NE',40.9067,-97.0989],['David City','NE',41.2528,-97.1303],['Central City','NE',41.1158,-98.0017],['Albion','NE',41.6911,-98.0037],['Genoa','NE',41.4486,-97.7317],['Humphrey','NE',41.6922,-97.4842],['Madison','NE',41.8283,-97.4553],['West Point','NE',41.8417,-96.7086],['Wahoo','NE',41.2114,-96.6203],['Hastings','NE',40.5863,-98.3899],['North Platte','NE',41.1239,-100.7654],['Lexington','NE',40.7808,-99.7415],['Aurora','NE',40.8672,-98.0042],['Osceola','NE',41.1797,-97.5473],['Platte Center','NE',41.5392,-97.4881],['Silver Creek','NE',41.3164,-97.6639],['Fullerton','NE',41.3628,-97.9698],['St. Paul','NE',41.2144,-98.4581],['Wayne','NE',42.2306,-97.0178],['Leigh','NE',41.7014,-97.2392],['Clarkson','NE',41.7247,-97.1228],['Monroe','NE',41.4733,-97.6006],['Shelby','NE',41.1931,-97.4278],['Rising City','NE',41.1986,-97.2961],['Bellwood','NE',41.3425,-97.2392],['Duncan','NE',41.3883,-97.4936],['Richland','NE',41.4436,-97.2131],['Newman Grove','NE',41.7461,-97.7756],['Beatrice','NE',40.2681,-96.7470],['Blair','NE',41.5444,-96.1250],['Nebraska City','NE',40.6767,-95.8592],['O\'Neill','NE',42.4578,-98.6476],['Broken Bow','NE',41.4019,-99.6393],['Ogallala','NE',41.1280,-101.7196],['Sidney','NE',41.1428,-102.9780],['Scottsbluff','NE',41.8666,-103.6672],['McCook','NE',40.2022,-100.6254],['Sioux City','IA',42.4999,-96.4003],['Council Bluffs','IA',41.2619,-95.8608],['Des Moines','IA',41.5868,-93.625],['Yankton','SD',42.8711,-97.3973],['Sioux Falls','SD',43.5446,-96.7311],['Salina','KS',38.8403,-97.6114],['Topeka','KS',39.0473,-95.6752],['Kansas City','MO',39.0997,-94.5786],['Denver','CO',39.7392,-104.9903],['Cheyenne','WY',41.14,-104.8202]];
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c);};
+const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d);};
+const todayStr=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+const fmtClock=m=>{m=Math.round(m);if(m>=1440)return'Midnight';const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${pad(mm)} ${h<12?'AM':'PM'}`;};
+const fmtDur=m=>{m=Math.max(0,Math.round(m));return `${Math.floor(m/60)}:${pad(m%60)}`;};
+const hm2min=s=>{if(!s)return 0;const[h,m]=s.split(':').map(Number);return h*60+(m||0);};
+const min2hm=m=>`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtLong=s=>parseYmd(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const fmtShort=s=>parseYmd(s).toLocaleDateString(undefined,{month:'numeric',day:'numeric'});
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0;};
+const money=n=>'$'+(n||0).toFixed(2);
+const stateOf=loc=>{const m=String(loc||'').match(/,\s*([A-Z]{2})\b/);return m?m[1]:'';};
+
+// ---------- storage ----------
+let S;
+function blank(){return{settings:{driver:'',carrier:'',office:'',terminal:'',unit:'',trailer:'',cycle:70,dark:false,lastLoc:'',lastState:'NE',lastPay:'Fuel card',sig:null,setup:false},logs:{},dvirs:[],fuel:[],demo:false,ver:VERSION};}
+function load(){let raw=null;try{raw=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+ const b=blank();S=Object.assign(b,raw||{});S.settings=Object.assign(blank().settings,(raw&&raw.settings)||{});S.ver=VERSION;}
+let savedT;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));const el=$('#saved');if(el){el.textContent='Saved ✓';clearTimeout(savedT);savedT=setTimeout(()=>{el.textContent='● Saved';},1500);}}catch(e){toast('Phone storage is full — export a backup in More');}}
+
+const idb={db:null,
+ open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('dailylog',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>{this.db=r.result;res(r.result);};r.onerror=()=>rej(r.error);});},
+ async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('photos',mode);const r=fn(t.objectStore('photos'));t.oncomplete=()=>res(r?r.result:undefined);t.onerror=()=>rej(t.error);});},
+ put(id,v){return this.tx('readwrite',s=>s.put(v,id));},get(id){return this.tx('readonly',s=>s.get(id));},del(id){return this.tx('readwrite',s=>s.delete(id));},clear(){return this.tx('readwrite',s=>s.clear());},
+ async all(){const db=await this.open();return new Promise((res,rej)=>{const out={};const t=db.transaction('photos');const c=t.objectStore('photos').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue();}};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);});}};
+
+// ---------- log model ----------
+function prevLog(date){const ks=Object.keys(S.logs).filter(d=>d<date).sort();return ks.length?S.logs[ks[ks.length-1]]:null;}
+function getLog(date,create){let L=S.logs[date];if(!L&&create){const p=prevLog(date);L=S.logs[date]={date,events:[],units:(p&&p.units)||[S.settings.unit,S.settings.trailer].filter(Boolean).join(' / '),miles:'',mileage:'',odoStart:'',odoEnd:'',bl:'',shipper:'',coDriver:'',sig:null,certAt:null,editedAfter:false};}return L;}
+function lastEventBefore(date){const ks=Object.keys(S.logs).filter(d=>d<date).sort();for(let i=ks.length-1;i>=0;i--){const ev=S.logs[ks[i]].events;if(ev.length)return[...ev].sort((a,b)=>a.t-b.t).pop();}return null;}
+function dayEvents(date){const L=S.logs[date];const ev=L?[...L.events].sort((a,b)=>a.t-b.t):[];
+ if(!ev.length||ev[0].t>0){const p=lastEventBefore(date);ev.unshift({id:'carry',t:0,s:p?p.s:'OFF',loc:p?p.loc:'',note:'',carry:true});}return ev;}
+function daySegs(date){const T=todayStr();if(date>T)return[];const isT=date===T,end=isT?nowMin():1440;const ev=dayEvents(date).filter(e=>e.t<end);const out=[];
+ for(let i=0;i<ev.length;i++){const a=ev[i].t,b=i+1<ev.length?ev[i+1].t:end;if(b>a)out.push({s:ev[i].s,a,b});}return out;}
+function totals(date){const t={OFF:0,SB:0,D:0,ON:0};daySegs(date).forEach(g=>t[g.s]+=g.b-g.a);return t;}
+const sumT=t=>t.OFF+t.SB+t.D+t.ON;
+function curEvent(){const n=nowMin();const ev=dayEvents(todayStr()).filter(e=>e.t<=n);return ev[ev.length-1];}
+function markEdited(L){if(L&&L.sig)L.editedAfter=true;}
+
+// Hours-of-service estimate (property-carrying: 11 drive / 14 window / 30-min after 8 hr driving / 60-7 or 70-8 with 34-hr restart)
+function hos(){const now=Date.now(),H=3600000,T=todayStr();const segs=[];
+ for(let i=9;i>=0;i--){const d=addDays(T,-i),base=parseYmd(d).getTime();daySegs(d).forEach(g=>segs.push({s:g.s,a:base+g.a*60000,b:base+g.b*60000}));}
+ const m=[];segs.forEach(g=>{const p=m[m.length-1];if(p&&p.s===g.s&&p.b===g.a)p.b=g.b;else m.push({...g});});
+ const rest=s=>s==='OFF'||s==='SB';const blocks=[];let rs=null;
+ for(const g of m){if(rest(g.s)){if(rs===null)rs=g.a;}else if(rs!==null){blocks.push({a:rs,b:g.a});rs=null;}}
+ if(rs!==null)blocks.push({a:rs,b:m.length?m[m.length-1].b:now,open:true});
+ const b10=blocks.filter(b=>b.b-b.a>=10*H);const last10=b10[b10.length-1];
+ const after=last10?last10.b:(m[0]?m[0].a:now);
+ const work=m.filter(g=>g.b>after&&!rest(g.s));const first=work[0];
+ const driveUsed=work.filter(g=>g.s==='D').reduce((s,g)=>s+g.b-Math.max(g.a,after),0);
+ const winUsed=first?now-Math.max(first.a,after):0;
+ let brkEnd=after,nd=null;for(const g of m){if(g.s!=='D'){if(nd===null)nd=g.a;}else{if(nd!==null&&g.a-nd>=30*60000)brkEnd=Math.max(brkEnd,g.a);nd=null;}}
+ if(nd!==null&&now-nd>=30*60000)brkEnd=now;
+ const sinceBrk=m.filter(g=>g.s==='D'&&g.b>brkEnd).reduce((s,g)=>s+g.b-Math.max(g.a,brkEnd),0);
+ const days=S.settings.cycle==60?7:8;let c0=now-days*24*H;const b34=blocks.filter(b=>b.b-b.a>=34*H&&b.b>c0);if(b34.length)c0=b34[b34.length-1].b;
+ const cyc=m.filter(g=>!rest(g.s)&&g.b>c0).reduce((s,g)=>s+g.b-Math.max(g.a,c0),0);
+ const mn=x=>x/60000;
+ return{drive:660-mn(driveUsed),win:840-mn(winUsed),brk:480-mn(sinceBrk),cycle:S.settings.cycle*60-mn(cyc)};}
+
+// ---------- UI shell ----------
+let view='log',curDate=todayStr();
+function go(v){view=v;if(v==='log'&&!S.logs[curDate]&&curDate!==todayStr()){}render();window.scrollTo(0,0);}
+function render(){document.documentElement.classList.toggle('dark',!!S.settings.dark);$('#hdr').innerHTML=hdrHTML();renderMain();
+ document.querySelectorAll('nav.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));}
+function renderMain(){const m=$('#main');m.innerHTML=view==='log'?logHTML():view==='dvir'?dvirHTML():view==='fuel'?fuelHTML():moreHTML();afterRender();}
+function hdrHTML(){const sv='<span class="saved" id="saved">● Saved</span>';
+ if(view==='log'){const T=todayStr();const isT=curDate===T;
+  return `<div class="dnav"><button onclick="shiftDay(-1)" aria-label="Previous day">‹</button><div class="dt">${isT?'Today':esc(fmtLong(curDate))}<small>${isT?esc(fmtLong(T)):'<span onclick="goToday()" style="text-decoration:underline">Back to today</span>'}</small></div><button onclick="shiftDay(1)" ${isT?'disabled style="opacity:.35"':''} aria-label="Next day">›</button></div>${sv}`;}
+ return `<h1>${{dvir:'Vehicle Inspection',fuel:'Fuel & Receipts',more:'More'}[view]}</h1>${sv}`;}
+function shiftDay(n){const d=addDays(curDate,n);if(d>todayStr())return;curDate=d;render();}
+function goToday(){curDate=todayStr();render();}
+function afterRender(){
+ document.querySelectorAll('img[data-pid]').forEach(async im=>{const d=await idb.get(im.dataset.pid).catch(()=>null);if(d)im.src=d;});
+ const svg=$('#gridwrap svg');if(svg)svg.addEventListener('click',gridTap);}
+
+// toast / sheet / viewer
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');if(btn){b.textContent=btn;b.style.display='';b.onclick=()=>{t.style.display='none';fn();};}else b.style.display='none';t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',btn?6000:2600);}
+let sheetCancel=null,sheetLocked=false;
+function openSheet(html,onMount,onCancel,locked){const s=$('#sheet');s.innerHTML=html;s.scrollTop=0;document.body.classList.add('sheet');sheetCancel=onCancel||null;sheetLocked=!!locked;if(onMount)requestAnimationFrame(onMount);}
+function closeSheet(cancelled){if(cancelled&&sheetCancel)sheetCancel();sheetCancel=null;document.body.classList.remove('sheet');$('#sheet').innerHTML='';}
+function sheetBackdrop(){if(!sheetLocked)closeSheet(true);}
+async function viewPhoto(id){const d=await idb.get(id);if(!d)return toast('Photo not found');$('#viewerImg').src=d;$('#viewer').style.display='block';}
+function closeViewer(){$('#viewer').style.display='none';$('#viewerImg').src='';}
+
+// signature pad
+function makePad(c,init){const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.max(1,r.width*dpr);c.height=Math.max(1,r.height*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';let drawing=false,empty=true,last;
+ const loadImg=u=>{if(!u)return;const im=new Image();im.onload=()=>{x.drawImage(im,0,0,r.width,r.height);empty=false;};im.src=u;};loadImg(init);
+ const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
+ c.onpointerdown=e=>{e.preventDefault();drawing=true;empty=false;last=pt(e);try{c.setPointerCapture(e.pointerId);}catch(_){}x.beginPath();x.arc(last[0],last[1],1.2,0,7);x.fill();};
+ c.onpointermove=e=>{if(!drawing)return;const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;};
+ c.onpointerup=c.onpointercancel=()=>drawing=false;
+ return{clear(){x.clearRect(0,0,r.width,r.height);empty=true;},load(u){this.clear();loadImg(u);},get(){return empty?null:c.toDataURL('image/png');}};}
+
+// GPS -> nearest town (works offline)
+function nearestTown(lat,lon){let best=null,bd=1e9;const R=3958.8,rad=Math.PI/180;
+ for(const t of TOWNS){const dLa=(t[2]-lat)*rad,dLo=(t[3]-lon)*rad;const a=Math.sin(dLa/2)**2+Math.cos(lat*rad)*Math.cos(t[2]*rad)*Math.sin(dLo/2)**2;const d=2*R*Math.asin(Math.sqrt(a));if(d<bd){bd=d;best=t;}}
+ if(!best||bd>60)return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+ const name=`${best[0]}, ${best[1]}`;if(bd<2.5)return name;
+ const y=Math.sin((lon-best[3])*rad)*Math.cos(lat*rad),x=Math.cos(best[2]*rad)*Math.sin(lat*rad)-Math.sin(best[2]*rad)*Math.cos(lat*rad)*Math.cos((lon-best[3])*rad);
+ const brg=(Math.atan2(y,x)/rad+360)%360;const dir=['N','NE','E','SE','S','SW','W','NW'][Math.round(brg/45)%8];
+ return `${Math.round(bd)} mi ${dir} of ${name}`;}
+function gpsFill(id,stateId){if(!navigator.geolocation)return toast('GPS not available on this device');toast('Finding your spot…');
+ navigator.geolocation.getCurrentPosition(p=>{const v=nearestTown(p.coords.latitude,p.coords.longitude);const el=$('#'+id);if(el)el.value=v;if(stateId){const st=stateOf(v);if(st&&$('#'+stateId))$('#'+stateId).value=st;}toast('Location filled in');},
+ ()=>toast('Could not get GPS — type the town'),{enableHighAccuracy:false,timeout:12000,maximumAge:120000});}
+function recentLocs(){const set=new Set();Object.keys(S.logs).sort().reverse().slice(0,14).forEach(d=>S.logs[d].events.forEach(e=>e.loc&&set.add(e.loc)));S.fuel.forEach(f=>f.loc&&set.add(f.loc));return[...set].slice(0,25);}
+
+// ---------- LOG VIEW ----------
+const GS={X0:34,W:432,Y0:20,RH:32,VBW:480};
+function gridSVG(date,print){const P=print?{X0:112,W:840,Y0:20,RH:28,VBW:1010}:GS;const HW=P.W/24,VBH=P.Y0+P.RH*4+(print?6:4);
+ const segs=daySegs(date),t=totals(date);let s=`<svg class="grid" viewBox="0 0 ${P.VBW} ${VBH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="24 hour duty grid">`;
+ for(let h=0;h<=24;h++){const x=P.X0+h*HW;const lab=h===0||h===24?'M':h===12?'N':String(h%12);s+=`<text x="${x}" y="${P.Y0-6}" class="gl">${lab}</text>`;}
+ const labs=print?['1. OFF DUTY','2. SLEEPER','3. DRIVING','4. ON DUTY']:['OFF','SB','DR','ON'];
+ ORDER.forEach((k,r)=>{const y=P.Y0+r*P.RH;
+  s+=`<rect x="${P.X0}" y="${y}" width="${P.W}" height="${P.RH}" fill="var(--${k==='OFF'?'off':k==='SB'?'sb':k==='D'?'dr':'on'})" fill-opacity="${print?0:0.07}"/>`;
+  s+=`<text x="${print?4:2}" y="${y+P.RH/2+4}" class="rl" fill="var(--${k==='OFF'?'off':k==='SB'?'sb':k==='D'?'dr':'on'})">${labs[r]}</text>`;
+  let tk='';for(let q=1;q<96;q++){const x=P.X0+q*HW/4;const len=q%4===0?P.RH:q%2===0?P.RH*0.5:P.RH*0.28;tk+=`M${x.toFixed(1)} ${y}v${len.toFixed(1)}`;}
+  s+=`<path d="${tk}" class="tk"/><rect x="${P.X0}" y="${y}" width="${P.W}" height="${P.RH}" class="bx"/>`;
+  if(print)s+=`<text x="${P.VBW-4}" y="${y+P.RH/2+5}" class="tt">${fmtDur(t[k])}</text>`;});
+ let p='';segs.forEach((g,i)=>{const y=(P.Y0+ORDER.indexOf(g.s)*P.RH+P.RH/2).toFixed(1);const xa=(P.X0+g.a/60*HW).toFixed(1),xb=(P.X0+g.b/60*HW).toFixed(1);p+=(i?'L':'M')+xa+' '+y+'L'+xb+' '+y;});
+ if(p)s+=`<path d="${p}" class="pth"/>`;
+ if(!print&&date===todayStr()){const x=P.X0+nowMin()/60*HW;s+=`<line x1="${x}" x2="${x}" y1="${P.Y0-2}" y2="${P.Y0+P.RH*4+2}" class="now"/>`;}
+ return s+'</svg>';}
+function gridTap(e){const svg=e.currentTarget,r=svg.getBoundingClientRect();const VBH=GS.Y0+GS.RH*4+4;const sx=(e.clientX-r.left)/r.width*GS.VBW,sy=(e.clientY-r.top)/r.height*VBH;
+ if(sx<GS.X0-4||sx>GS.X0+GS.W+4)return;const row=Math.floor((sy-GS.Y0)/GS.RH);if(row<0||row>3)return;
+ let t=Math.round((sx-GS.X0)/(GS.W/24)*4)*15;t=Math.max(0,Math.min(1425,t));if(curDate===todayStr()&&t>nowMin())t=Math.floor(nowMin()/15)*15;openChange({s:ORDER[row],t});}
+function meter(lab,left,full){const pct=Math.max(0,Math.min(100,left/full*100));const c=left<=0?'over':left<60?'bad':left<120?'low':'';return `<div class="meter ${c}"><div class="ml"><span>${lab}</span><b>${left<=0?'Over '+fmtDur(-left):fmtDur(left)}</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;}
+function openDefects(){return S.dvirs.filter(d=>d.defects.length&&!d.mech);}
+function fld(label,f,val,numeric){return `<label>${label}<input data-f="${f}" ${numeric?'inputmode="numeric"':''} value="${esc(val||'')}" onchange="setF(this)"></label>`;}
+function logHTML(){const d=curDate,T=todayStr(),isT=d===T;const L=S.logs[d];const ev=dayEvents(d),t=totals(d);let h='';
+ const od=openDefects();if(od.length)h+=`<div class="card warn" onclick="go('dvir')">⚠ Open defect${od.length>1?'s':''}: ${od.map(x=>esc((x.unit||'?')+' — '+x.defects.join(', '))).join('; ')}. Needs mechanic sign-off. Tap to view.</div>`;
+ if(isT){const c=curEvent();let since=c.t,yest=false;if(c.carry){const p=lastEventBefore(d);if(p){since=p.t;yest=true;}}const hs=hos();
+  h+=`<div class="card"><div class="curline"><span class="pill st-${c.s}">${ST[c.s].n}</span> since ${fmtClock(since)}${yest?' yesterday':''}${c.loc?` · <span class="mut">${esc(c.loc)}</span>`:''}</div>
+  <div class="stbtns">${ORDER.map(k=>`<button class="stb st-${k} ${c.s===k?'on':''}" onclick="statusTap('${k}')"><b>${ST[k].n}</b><small>${c.s===k?'NOW':'Tap to switch'}</small></button>`).join('')}</div>
+  <div class="meters">${meter('Drive left',hs.drive,660)}${meter('14-hr shift left',hs.win,840)}${meter('Until 30-min break',hs.brk,480)}${meter(`Cycle left (${S.settings.cycle}/${S.settings.cycle==60?7:8})`,hs.cycle,S.settings.cycle*60)}</div>
+  <div class="tiny mut" style="margin-top:8px">Clocks are estimates to help you plan — always check them against the rules.</div></div>`;}
+ else h+=`<div class="card note">Looking at ${esc(fmtLong(d))}. Tap the grid or “Add / fix a change” to correct this day.</div>`;
+ h+=`<div class="card"><div class="ch"><h3>24-hour grid</h3><span class="mut tiny">Total ${fmtDur(sumT(t))}${isT?' so far':''}</span></div><div id="gridwrap">${gridSVG(d)}</div>
+ <div class="tot4">${ORDER.map(k=>`<div class="st-${k}"><span class="dot"></span>${ST[k].n}<b>${fmtDur(t[k])}</b></div>`).join('')}</div><div class="tiny mut" style="margin-top:6px">Tip: tap a spot on the grid to add a change at that time.</div></div>`;
+ h+=`<div class="card"><h3>Remarks — where &amp; when</h3><div class="rlist">${ev.map(e=>`<div class="rrow ${e.carry?'carry':''}" ${e.carry?'':`onclick="editChange('${e.id}')"`}><span class="rt">${fmtClock(e.t)}</span><span class="pill st-${e.s}">${ST[e.s].a}</span><span class="rl">${esc(e.loc||'—')}${e.note?`<small>${esc(e.note)}</small>`:''}${e.carry?'<small>Carried over from the day before</small>':''}</span></div>`).join('')}</div>
+ <button class="btn wide" onclick="openChange({})">+ Add / fix a change</button></div>`;
+ const V=L||getLogPreview(d);
+ h+=`<div class="card"><h3>Trip details</h3>${fld('Truck / trailer #s (list each unit)','units',V.units)}
+ <div class="g2">${fld('Odometer start','odoStart',V.odoStart,1)}${fld('Odometer end','odoEnd',V.odoEnd,1)}</div>
+ <div class="g2">${fld('Miles driving today','miles',V.miles,1)}${fld('Total mileage today','mileage',V.mileage,1)}</div>
+ ${fld('B/L or manifest #','bl',V.bl)}${fld('Shipper &amp; commodity','shipper',V.shipper)}${fld('Co-driver','coDriver',V.coDriver)}</div>`;
+ const dv=S.dvirs.filter(x=>x.date===d);
+ h+=`<div class="card"><div class="ch"><h3>Inspections this day</h3><button class="btn sm" onclick="openDvir({type:'${dv.some(x=>x.type==='Pre')?'Post':'Pre'}',date:'${d}'})">+ DVIR</button></div>${dv.length?`<div class="list">${dv.map(dvItem).join('')}</div>`:'<div class="mut tiny">None yet.</div>'}</div>`;
+ h+=`<div class="card">${L&&L.sig?`<div class="signed"><img src="${L.sig}" alt="Signature"><div>Signed ${esc(L.certAt||'')}${L.editedAfter?'<br><b class="badtxt">Changed after signing — please re-sign</b>':''}</div></div>`:''}
+ <button class="btn primary wide" onclick="openCertify()">${L&&L.sig?'Re-sign this log':'Certify &amp; sign this log'}</button><button class="btn wide" onclick="printDays(['${d}'])">Print / save as PDF</button></div>`;
+ return h;}
+function getLogPreview(d){const p=prevLog(d);return{units:(p&&p.units)||[S.settings.unit,S.settings.trailer].filter(Boolean).join(' / ')};}
+function setF(el){const L=getLog(curDate,true);const f=el.dataset.f;L[f]=el.value.trim();let re=false;
+ if((f==='odoStart'||f==='odoEnd')&&L.odoStart&&L.odoEnd&&!L.miles){const m=num(L.odoEnd)-num(L.odoStart);if(m>0&&m<2000){L.miles=String(m);re=true;}}
+ markEdited(L);save();if(re)renderMain();}
+function statusTap(k){const c=curEvent();if(c.s===k)return toast(`You're already ${ST[k].n}`);openChange({s:k});}
+
+let chg=null;
+function openChange(o){const T=todayStr();chg=Object.assign({date:curDate,s:curDate===T?(curEvent().s==='D'?'ON':'D'):'ON',t:curDate===T?nowMin():480,loc:S.settings.lastLoc||'',note:''},o||{});
+ const locs=recentLocs();
+ openSheet(`<h2>${chg.id?'Edit change':'Change duty status'}</h2>
+ <div class="seg4">${ORDER.map(k=>`<button class="segb st-${k} ${chg.s===k?'on':''}" data-k="${k}" onclick="chgSet('${k}')">${ST[k].n}</button>`).join('')}</div>
+ <label>Time${curDate!==T?` <span class="mut">(${esc(fmtLong(curDate))})</span>`:''}<input type="time" id="cT" value="${min2hm(chg.t)}"></label>
+ <label>Location (town, state)</label><div class="row"><input id="cL" list="locs" value="${esc(chg.loc)}" placeholder="Columbus, NE" autocomplete="off"><button class="btn sm" onclick="gpsFill('cL')">📍 GPS</button></div>
+ <datalist id="locs">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+ <label>Note (optional)</label><div class="chips">${NOTES.map(n=>`<button class="chip" onclick="$('#cN').value='${n}'">${n}</button>`).join('')}</div>
+ <input id="cN" value="${esc(chg.note)}" placeholder="Pre-trip, loading, fuel…">
+ <div class="actions">${chg.id?'<button class="btn danger" onclick="delChange()">Delete</button>':''}<button class="btn" onclick="closeSheet(true)">Cancel</button><button class="btn primary" onclick="saveChange()">Save</button></div>`);}
+function chgSet(k){chg.s=k;document.querySelectorAll('#sheet .segb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function editChange(id){const L=S.logs[curDate];const e=L&&L.events.find(x=>x.id===id);if(e)openChange({...e,date:curDate});}
+function saveChange(){const t=hm2min($('#cT').value);const loc=$('#cL').value.trim(),note=$('#cN').value.trim();
+ if(chg.date===todayStr()&&t>nowMin()+1)return toast("That time hasn't happened yet");
+ if(!loc&&!confirm('No location entered. The rules want a town & state at every change. Save anyway?'))return;
+ const L=getLog(chg.date,true);L.events=L.events.filter(e=>e.t!==t||e.id===chg.id);
+ if(chg.id){const e=L.events.find(x=>x.id===chg.id);if(e)Object.assign(e,{t,s:chg.s,loc,note});}else L.events.push({id:uid(),t,s:chg.s,loc,note});
+ L.events.sort((a,b)=>a.t-b.t);if(loc)S.settings.lastLoc=loc;markEdited(L);save();closeSheet();render();
+ if(/pre-?trip/i.test(note)&&!S.dvirs.some(d=>d.date===chg.date&&d.type==='Pre'))toast('Pre-trip noted','Fill out DVIR',()=>openDvir({type:'Pre',date:chg.date}));
+ else if(/post-?trip/i.test(note)&&!S.dvirs.some(d=>d.date===chg.date&&d.type==='Post'))toast('Post-trip noted','Fill out DVIR',()=>openDvir({type:'Post',date:chg.date}));
+ else toast(`${ST[chg.s].n} at ${fmtClock(t)}`);}
+function delChange(){const L=S.logs[chg.date];const i=L.events.findIndex(e=>e.id===chg.id);if(i<0)return closeSheet();const[gone]=L.events.splice(i,1);markEdited(L);save();closeSheet();render();
+ toast('Change deleted','Undo',()=>{L.events.push(gone);L.events.sort((a,b)=>a.t-b.t);save();render();});}
+
+let cPad;
+function openCertify(){const has=!!S.settings.sig;openSheet(`<h2>Sign ${esc(fmtLong(curDate))}</h2><p>I certify these entries are true and correct.</p>
+ <canvas class="pad" id="cSig"></canvas><div class="row" style="margin-top:8px"><button class="btn sm" onclick="cPad.clear()">Clear</button>${has?'<button class="btn sm" onclick="cPad.load(S.settings.sig)">Use saved signature</button>':''}</div>
+ <label class="chk"><input type="checkbox" id="cSave" ${has?'':'checked'}> Save as my signature for next time</label>
+ <div class="actions"><button class="btn" onclick="closeSheet(true)">Cancel</button><button class="btn primary" onclick="doCertify()">Sign</button></div>`,()=>{cPad=makePad($('#cSig'),S.settings.sig);});}
+function doCertify(){const sig=cPad.get();if(!sig)return toast('Sign in the white box first');const L=getLog(curDate,true);L.sig=sig;L.certAt=new Date().toLocaleString([], {month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});L.editedAfter=false;if($('#cSave').checked)S.settings.sig=sig;save();closeSheet();render();toast('Log signed');}
+
+// ---------- DVIR ----------
+function dvItem(x){const b=!x.defects.length?'<span class="badge ok">No defects</span>':x.mech?`<span class="badge fix">${x.mech==='fixed'?'Corrected':'OK to run'}</span>`:'<span class="badge bad">Defects</span>';
+ return `<div class="it" onclick="openDvir({id:'${x.id}'})"><div class="tx"><b>${x.type==='Pre'?'Pre-trip':'Post-trip'} · ${esc(x.unit||'—')}${x.trailer?' / '+esc(x.trailer):''}</b><span>${esc(fmtLong(x.date))} ${esc(fmtClock(hm2min(x.time)))}${x.defects.length?' · '+esc(x.defects.join(', ')):''}</span></div>${b}</div>`;}
+function dvirHTML(){const od=openDefects();const list=[...S.dvirs].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));let h='';
+ if(od.length)h+=`<div class="card warn">⚠ ${od.length} inspection${od.length>1?'s have':' has'} open defects. A mechanic needs to mark them corrected (or OK to run) before the next trip.</div>`;
+ h+=`<div class="g2" style="margin-bottom:12px"><button class="btn big primary" onclick="openDvir({type:'Pre'})">Pre-trip</button><button class="btn big" onclick="openDvir({type:'Post'})">Post-trip</button></div>`;
+ h+=`<div class="card"><h3>Inspection history</h3>${list.length?`<div class="list">${list.slice(0,60).map(dvItem).join('')}</div>`:'<div class="mut">No inspections yet. Tap Pre-trip to start.</div>'}</div>`;return h;}
+let dv=null,dvPad=null,mechPad=null;
+function openDvir(o){o=o||{};mechPad=null;const ex=o.id?S.dvirs.find(x=>x.id===o.id):null;
+ dv=ex?JSON.parse(JSON.stringify(ex)):{id:null,type:o.type||'Pre',date:o.date||todayStr(),time:min2hm(o.date&&o.date!==todayStr()?480:nowMin()),unit:S.settings.unit,trailer:S.settings.trailer,odo:'',defects:[],notes:'',sig:null,mech:'',mechName:'',mechDate:'',mechSig:null};
+ openSheet(`<h2>Driver Vehicle Inspection Report</h2>
+ <div class="seg4" style="grid-template-columns:1fr 1fr">${['Pre','Post'].map(k=>`<button class="segb ${dv.type===k?'on':''}" data-k="${k}" onclick="dvType('${k}')">${k==='Pre'?'Pre-trip':'Post-trip'}</button>`).join('')}</div>
+ <div class="g2"><label>Date<input type="date" id="dD" value="${dv.date}" max="${todayStr()}"></label><label>Time<input type="time" id="dT" value="${dv.time}"></label></div>
+ <div class="g2"><label>Truck / tractor #<input id="dU" value="${esc(dv.unit)}"></label><label>Trailer / pup #<input id="dR" value="${esc(dv.trailer)}"></label></div>
+ <label>Odometer<input id="dO" inputmode="numeric" value="${esc(dv.odo)}"></label>
+ <label>Tap anything that has a problem. Leave it alone if it's OK.</label>
+ <div class="chips">${DV_ITEMS.map((it,i)=>`<button class="chip ${dv.defects.includes(it)?'bad':''}" onclick="dvTog(this,${i})">${it}</button>`).join('')}</div>
+ <div id="dvRes" class="dvres"></div>
+ <label>Describe defects (say if it's on the truck or trailer)<textarea id="dN">${esc(dv.notes)}</textarea></label>
+ <label>Driver signature</label><canvas class="pad" id="dSig"></canvas><button class="btn sm" style="margin-top:8px" onclick="dvPad.clear()">Clear signature</button>
+ <div id="mechBox" class="card" style="margin-top:14px;background:var(--soft)"><h3>Mechanic sign-off</h3>
+  <div class="chips"><button class="chip ${dv.mech==='fixed'?'on':''}" data-m="fixed" onclick="dvMech('fixed')">Defects corrected</button><button class="chip ${dv.mech==='ok'?'on':''}" data-m="ok" onclick="dvMech('ok')">Need not be corrected for safe operation</button></div>
+  <div class="g2"><label>Mechanic name<input id="mN" value="${esc(dv.mechName)}"></label><label>Date<input type="date" id="mD" value="${dv.mechDate||''}"></label></div>
+  <label>Mechanic signature</label><canvas class="pad" id="mSig"></canvas></div>
+ <div class="actions">${dv.id?'<button class="btn danger" onclick="delDvir()">Delete</button>':''}<button class="btn" onclick="closeSheet(true)">Cancel</button><button class="btn primary" onclick="saveDvir()">Save</button></div>`,
+ ()=>{dvPad=makePad($('#dSig'),dv.sig||(!dv.id?S.settings.sig:null));dvUpd();});}
+function dvType(k){dv.type=k;document.querySelectorAll('#sheet .segb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function dvTog(b,i){const it=DV_ITEMS[i];const j=dv.defects.indexOf(it);if(j<0)dv.defects.push(it);else dv.defects.splice(j,1);b.classList.toggle('bad',j<0);dvUpd();}
+function dvMech(m){dv.mech=dv.mech===m?'':m;document.querySelectorAll('#mechBox .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===dv.mech));if(dv.mech&&!$('#mD').value)$('#mD').value=todayStr();}
+function dvUpd(){const r=$('#dvRes');const bad=dv.defects.length>0;r.className='dvres '+(bad?'bad':'ok');r.textContent=bad?`I detect the following defects: ${dv.defects.join(', ')}`:'✓ I detect no defect or deficiency in this vehicle';
+ const mb=$('#mechBox');mb.style.display=bad?'':'none';if(bad&&!mechPad){mechPad=makePad($('#mSig'),dv.mechSig);}}
+function saveDvir(){const sig=dvPad.get();if(!sig)return toast('Driver signature needed');
+ Object.assign(dv,{date:$('#dD').value||todayStr(),time:$('#dT').value||min2hm(nowMin()),unit:$('#dU').value.trim(),trailer:$('#dR').value.trim(),odo:$('#dO').value.trim(),notes:$('#dN').value.trim(),sig,mechName:$('#mN').value.trim(),mechDate:$('#mD').value,mechSig:mechPad?mechPad.get():dv.mechSig});
+ if(!dv.defects.length){dv.mech='';}
+ if(!dv.id){dv.id=uid();S.dvirs.push(dv);}else{const i=S.dvirs.findIndex(x=>x.id===dv.id);S.dvirs[i]=dv;}
+ if(dv.unit)S.settings.unit=dv.unit;S.settings.trailer=dv.trailer;if(!S.settings.sig)S.settings.sig=sig;mechPad=null;save();closeSheet();render();toast(dv.defects.length?'Saved — defects reported':'Saved — no defects');}
+function delDvir(){const i=S.dvirs.findIndex(x=>x.id===dv.id);const[gone]=S.dvirs.splice(i,1);mechPad=null;save();closeSheet();render();toast('Inspection deleted','Undo',()=>{S.dvirs.push(gone);save();render();});}
+
+// ---------- FUEL ----------
+let fd=null,camMode='new',totTouched=false;
+function snapReceipt(){camMode='new';$('#cam').click();}
+async function compress(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+ const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',0.72);}finally{URL.revokeObjectURL(url);}}
+async function camChange(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;let data;try{data=await compress(f);}catch(e){return toast("Couldn't read that photo");}
+ const id='p'+uid();try{await idb.put(id,data);}catch(e){return toast('Could not save photo — storage full?');}
+ if(camMode==='new'||!fd||!document.body.classList.contains('sheet')){openFuel({photoIds:[id],fresh:[id]});}else{fd.photoIds.push(id);fd.fresh.push(id);fuelPhotos();}}
+function fuelHTML(){const T=todayStr(),now=new Date();const mon=T.slice(0,7);const fm=S.fuel.filter(f=>f.date.startsWith(mon));
+ const gal=fm.reduce((s,f)=>s+num(f.gallons),0),spent=fm.reduce((s,f)=>s+num(f.total)+num(f.defTotal),0),fuelSpent=fm.reduce((s,f)=>s+num(f.total),0);
+ const q=Math.floor(now.getMonth()/3),yr=now.getFullYear();const fq=S.fuel.filter(f=>{const d=parseYmd(f.date);return d.getFullYear()===yr&&Math.floor(d.getMonth()/3)===q;});
+ const bySt={};fq.forEach(f=>{const k=f.state||'?';bySt[k]=(bySt[k]||0)+num(f.gallons);});
+ const mpg=mpgByUnit();const need=S.fuel.filter(f=>!num(f.gallons)).length;
+ const list=[...S.fuel].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ let h=`<button class="btn big primary" onclick="snapReceipt()" style="margin-bottom:10px">📷 Snap fuel receipt</button>
+ <div class="g2" style="margin-bottom:12px"><button class="btn" onclick="camMode='new';$('#gal').click()">🖼 Pick from photos</button><button class="btn" onclick="openFuel({})">✎ Enter without photo</button></div>`;
+ if(need)h+=`<div class="card warn" style="color:#92400e;border-color:#f59e0b">${need} receipt${need>1?'s need':' needs'} gallons/total filled in. Look for the yellow tag below.</div>`;
+ h+=`<div class="card"><h3>This month</h3><div class="stats"><div><b>${gal.toFixed(1)}</b><span>gallons</span></div><div><b>${money(spent)}</b><span>spent</span></div><div><b>${gal?'$'+(fuelSpent/gal).toFixed(3):'—'}</b><span>avg $/gal</span></div></div>
+ ${Object.keys(mpg).length?`<table class="t" style="margin-top:10px"><tr><th>Truck</th><th>Miles</th><th>MPG</th></tr>${Object.entries(mpg).map(([u,v])=>`<tr><td>${esc(u)}</td><td>${Math.round(v.mi).toLocaleString()}</td><td><b>${v.mpg.toFixed(2)}</b></td></tr>`).join('')}</table><div class="tiny mut">MPG uses odometer readings between fill-ups.</div>`:''}</div>`;
+ h+=`<div class="card"><h3>Gallons by state — Q${q+1} ${yr} (IFTA)</h3>${Object.keys(bySt).length?`<table class="t">${Object.entries(bySt).sort().map(([s,g])=>`<tr><td>${esc(s)}</td><td>${g.toFixed(1)} gal</td></tr>`).join('')}</table>`:'<div class="mut tiny">No fuel this quarter yet.</div>'}</div>`;
+ h+=`<div class="card"><div class="ch"><h3>Receipts</h3><button class="btn sm" onclick="csvFuel()">Export CSV</button></div>${list.length?`<div class="list">${list.slice(0,80).map(f=>`<div class="it" onclick="openFuel({id:'${f.id}'})">${f.photoIds.length?`<img class="thumb" data-pid="${f.photoIds[0]}" alt="">`:'<div class="thumb"></div>'}<div class="tx"><b>${esc(fmtShort(f.date))} · ${esc(f.loc||f.vendor||'—')}</b><span>${num(f.gallons)?num(f.gallons).toFixed(1)+' gal · ':''}${num(f.total)?money(num(f.total))+' · ':''}${esc(f.unit||'')}${f.state?' · '+esc(f.state):''}</span></div>${!num(f.gallons)?'<span class="badge todo">Fill in</span>':''}</div>`).join('')}</div>`:'<div class="mut">No receipts yet. Tap “Snap fuel receipt” at the pump.</div>'}</div>`;
+ return h;}
+function mpgByUnit(){const by={};S.fuel.filter(f=>num(f.odo)&&f.unit).forEach(f=>(by[f.unit]=by[f.unit]||[]).push(f));const out={};
+ for(const[u,arr]of Object.entries(by)){arr.sort((a,b)=>num(a.odo)-num(b.odo));let mi=0,g=0;for(let i=1;i<arr.length;i++){const d=num(arr[i].odo)-num(arr[i-1].odo);if(d>0&&d<3000&&num(arr[i].gallons)){mi+=d;g+=num(arr[i].gallons);}}if(g)out[u]={mi,mpg:mi/g};}return out;}
+function openFuel(o){const ex=o.id?S.fuel.find(f=>f.id===o.id):null;
+ fd=ex?{...JSON.parse(JSON.stringify(ex)),fresh:[],removed:[]}:{id:null,date:todayStr(),time:min2hm(nowMin()),unit:S.settings.unit,odo:'',loc:S.settings.lastLoc||'',state:stateOf(S.settings.lastLoc)||S.settings.lastState||'NE',vendor:'',gallons:'',ppg:'',total:'',defGal:'',defTotal:'',pay:S.settings.lastPay||'Fuel card',notes:'',photoIds:o.photoIds||[],fresh:o.fresh||[],removed:[]};
+ totTouched=!!(ex&&ex.total);
+ openSheet(`<h2>${ex?'Fuel receipt':'New fuel receipt'}</h2>
+ <div id="fPh" class="phstrip"></div>
+ <div class="g2" style="margin-top:8px"><button class="btn sm" onclick="camMode='add';$('#cam').click()">📷 Add photo</button><button class="btn sm" onclick="camMode='add';$('#gal').click()">🖼 From photos</button></div>
+ <div class="g3"><label>Gallons<input id="fG" inputmode="decimal" value="${esc(fd.gallons)}" oninput="fCalc('g')"></label><label>$ / gal<input id="fP" inputmode="decimal" value="${esc(fd.ppg)}" oninput="fCalc('p')"></label><label>Fuel total $<input id="fTot" inputmode="decimal" value="${esc(fd.total)}" oninput="fCalc('t')"></label></div>
+ <div class="g2"><label>Truck #<input id="fU" value="${esc(fd.unit)}"></label><label>Odometer<input id="fO" inputmode="numeric" value="${esc(fd.odo)}"></label></div>
+ <label>Where (town, state)</label><div class="row"><input id="fL" list="flocs" value="${esc(fd.loc)}" placeholder="Columbus, NE" onchange="const s=stateOf(this.value);if(s)$('#fS').value=s"><button class="btn sm" onclick="gpsFill('fL','fS')">📍 GPS</button></div>
+ <datalist id="flocs">${recentLocs().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+ <div class="g2"><label>State (IFTA)<select id="fS">${STATES.map(s=>`<option ${s===fd.state?'selected':''}>${s}</option>`).join('')}</select></label><label>Station<input id="fV" value="${esc(fd.vendor)}" placeholder="Truck stop name"></label></div>
+ <div class="g2"><label>Date<input type="date" id="fD" value="${fd.date}" max="${todayStr()}"></label><label>Time<input type="time" id="fT" value="${fd.time}"></label></div>
+ <div class="g2"><label>DEF gallons<input id="fDG" inputmode="decimal" value="${esc(fd.defGal)}"></label><label>DEF total $<input id="fDT" inputmode="decimal" value="${esc(fd.defTotal)}"></label></div>
+ <label>Paid with</label><div class="chips">${PAY.map(p=>`<button class="chip ${fd.pay===p?'on':''}" onclick="fPay(this)">${p}</button>`).join('')}</div>
+ <label>Notes<input id="fN" value="${esc(fd.notes)}" placeholder="Reefer, split fill, etc."></label>
+ <div class="tiny mut" style="margin-top:8px">In a hurry? Save with just the photo and fill in the numbers later.</div>
+ <div class="actions">${ex?'<button class="btn danger" onclick="delFuel()">Delete</button>':''}<button class="btn" onclick="closeSheet(true)">Cancel</button><button class="btn primary" onclick="saveFuel()">Save</button></div>`,
+ ()=>fuelPhotos(),()=>{fd.fresh.forEach(id=>idb.del(id));});}
+function fuelPhotos(){const el=$('#fPh');if(!el)return;el.innerHTML=fd.photoIds.length?fd.photoIds.map(id=>`<div class="ph"><img data-pid="${id}" alt="Receipt" onclick="viewPhoto('${id}')"><button onclick="fRmPhoto('${id}')" aria-label="Remove photo">✕</button></div>`).join(''):'<div class="mut tiny">No photo yet.</div>';
+ el.querySelectorAll('img[data-pid]').forEach(async im=>{const d=await idb.get(im.dataset.pid);if(d)im.src=d;});}
+function fRmPhoto(id){fd.photoIds=fd.photoIds.filter(x=>x!==id);if(fd.fresh.includes(id)){fd.fresh=fd.fresh.filter(x=>x!==id);idb.del(id);}else fd.removed.push(id);fuelPhotos();}
+function fPay(b){fd.pay=b.textContent;document.querySelectorAll('#sheet .chips .chip').forEach(c=>c.classList.toggle('on',c===b));}
+function fCalc(w){const g=num($('#fG').value),p=num($('#fP').value),t=num($('#fTot').value);
+ if(w==='t'){totTouched=!!$('#fTot').value;if(g&&t)$('#fP').value=(t/g).toFixed(3);}
+ else if(!totTouched||w==='p'&&!t){if(g&&p)$('#fTot').value=(g*p).toFixed(2);}
+ else if(w==='g'&&t&&g){$('#fP').value=(t/g).toFixed(3);}}
+function saveFuel(){const v=id=>$('#'+id).value.trim();
+ Object.assign(fd,{gallons:v('fG'),ppg:v('fP'),total:v('fTot'),unit:v('fU'),odo:v('fO'),loc:v('fL'),state:v('fS'),vendor:v('fV'),date:v('fD')||todayStr(),time:v('fT'),defGal:v('fDG'),defTotal:v('fDT'),notes:v('fN')});
+ if(!fd.photoIds.length&&!num(fd.gallons)&&!num(fd.total))return toast('Add a photo or the gallons first');
+ fd.removed.forEach(id=>idb.del(id));const rec={...fd};delete rec.fresh;delete rec.removed;
+ if(!rec.id){rec.id=uid();S.fuel.push(rec);}else{const i=S.fuel.findIndex(x=>x.id===rec.id);S.fuel[i]=rec;}
+ if(rec.unit)S.settings.unit=rec.unit;if(rec.state)S.settings.lastState=rec.state;S.settings.lastPay=rec.pay;if(rec.loc)S.settings.lastLoc=rec.loc;
+ fd.fresh=[];save();closeSheet();if(view!=='fuel')view='fuel';render();toast(num(rec.gallons)?'Fuel saved':'Receipt saved — fill in gallons later');}
+function delFuel(){const i=S.fuel.findIndex(x=>x.id===fd.id);const[gone]=S.fuel.splice(i,1);fd.fresh.forEach(id=>idb.del(id));save();closeSheet();render();
+ const t=setTimeout(()=>gone.photoIds.forEach(id=>idb.del(id)),6500);toast('Receipt deleted','Undo',()=>{clearTimeout(t);S.fuel.push(gone);save();render();});}
+
+// ---------- MORE ----------
+function sf(label,k,ph){return `<label>${label}<input data-s="${k}" value="${esc(S.settings[k]||'')}" placeholder="${ph||''}" onchange="setS(this)"></label>`;}
+function setS(el){S.settings[el.dataset.s]=el.value.trim();save();}
+function moreHTML(){const s=S.settings;return `
+ <div class="card"><h3>Driver &amp; carrier</h3>${sf('Driver name','driver')}${sf('Carrier name','carrier')}${sf('Main office address','office')}${sf('Home terminal address','terminal')}
+ <div class="g2">${sf('Usual truck #','unit')}${sf('Usual trailer / pup #','trailer')}</div>
+ <label>Hours cycle</label><div class="chips"><button class="chip ${s.cycle==70?'on':''}" onclick="S.settings.cycle=70;save();render()">70 hr / 8 days</button><button class="chip ${s.cycle==60?'on':''}" onclick="S.settings.cycle=60;save();render()">60 hr / 7 days</button></div>
+ ${s.sig?`<div class="signed" style="margin-top:12px"><img src="${s.sig}" alt="Saved signature"><button class="btn sm" onclick="S.settings.sig=null;save();render()">Remove saved signature</button></div>`:''}</div>
+ <div class="card"><h3>Screen</h3><label class="chk"><input type="checkbox" ${s.dark?'checked':''} onchange="S.settings.dark=this.checked;save();render()"> Dark mode (early mornings in the cab)</label></div>
+ <div class="card"><h3>Print / show an officer</h3><div class="mut tiny">Prints like the paper log. Use “Save as PDF” to email it.</div>
+ <label>Day<input type="date" id="pDay" value="${curDate}" max="${todayStr()}"></label>
+ <button class="btn wide" onclick="printDays([$('#pDay').value])">Print that day</button>
+ <button class="btn primary wide" onclick="printDays([...Array(8)].map((_,i)=>addDays(todayStr(),-7+i)))">Today + last 7 days</button></div>
+ <div class="card"><h3>Export for the office</h3><div class="g2"><button class="btn" onclick="csvLogs()">Logs CSV</button><button class="btn" onclick="csvFuel()">Fuel CSV</button></div><button class="btn wide" onclick="csvDvir()">Inspections CSV</button></div>
+ <div class="card"><h3>Backup</h3><div class="mut tiny">Everything lives on this phone. Make a backup now and then (includes receipt photos).</div>
+ <div class="g2" style="margin-top:8px"><button class="btn" onclick="backup()">Save backup</button><button class="btn" onclick="$('#restoreIn').click()">Restore backup</button></div></div>
+ <div class="card"><h3>Demo</h3>${S.demo?`<div class="mut tiny">Demo data is loaded.</div><button class="btn primary wide" onclick="clearAll(true)">Clear demo data &amp; start fresh</button>`:`<div class="mut tiny">Loads 3 sample days, inspections and receipts for showing the app. Only works on an empty app.</div><button class="btn wide" onclick="loadDemo()">Load demo data</button>`}</div>
+ <div class="card"><h3>About</h3><div class="tiny mut">Daily Log v${VERSION}. Works with no signal; data is saved on this device only.<br><br>This is a paper-log replacement and personal tracker — it is <b>not</b> a registered ELD. If your operation is required to use an ELD, use a registered device. Use the time standard of your home terminal.</div>
+ <button class="btn danger wide" onclick="clearAll(false)">Erase everything on this device</button></div>`;}
+
+// print
+function printPage(d){const L=S.logs[d]||{};const s=S.settings;const ev=dayEvents(d);const dv=S.dvirs.filter(x=>x.date===d);const D=parseYmd(d);
+ const f=(lab,v)=>`<div class="f"><span>${lab}</span>${v||'&nbsp;'}</div>`;
+ return `<div class="pp"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1>DRIVER'S DAILY LOG</h1><div style="color:#a3121c;font-size:9px">(24 HOURS)</div></div><div style="font-size:16px;font-weight:700">${pad(D.getMonth()+1)} / ${pad(D.getDate())} / ${D.getFullYear()}</div></div>
+ <div class="hd">${f('Total miles driving today',esc(L.miles))}${f('Name of carrier',esc(s.carrier))}${f('Total mileage today',esc(L.mileage))}${f('Main office address',esc(s.office))}${f('Truck/tractor &amp; trailer numbers',esc(L.units))}${f('Home terminal address',esc(s.terminal))}${f("Driver's name",esc(s.driver))}${f("Co-driver's name",esc(L.coDriver))}</div>
+ ${gridSVG(d,true)}
+ <div class="sec">REMARKS — place reported, released, and each change of duty status</div>
+ <table><tr><th>Time</th><th>Status</th><th>Location</th><th>Note</th></tr>${ev.map(e=>`<tr><td>${fmtClock(e.t)}</td><td>${ST[e.s].n}</td><td>${esc(e.loc)}</td><td>${esc(e.note)}${e.carry?'(carried over)':''}</td></tr>`).join('')}</table>
+ <div class="hd">${f('Shipping documents — B/L or manifest #',esc(L.bl))}${f('Shipper &amp; commodity',esc(L.shipper))}</div>
+ <div class="sec">I certify these entries are true and correct.</div>${L.sig?`<img class="sig" src="${L.sig}" alt="">`:'<div class="f" style="width:50%">&nbsp;</div>'}<div style="font-size:9px">${esc(L.certAt||'')}${L.editedAfter?' — edited after signing':''}</div>
+ ${dv.map(x=>`<div class="sec">DRIVER'S VEHICLE INSPECTION REPORT — ${x.type==='Pre'?'PRE-TRIP':'POST-TRIP'} ${esc(fmtClock(hm2min(x.time)))}</div>
+ <table><tr><td>Tractor/truck #: ${esc(x.unit)}</td><td>Trailer(s) #: ${esc(x.trailer)}</td><td>Odometer: ${esc(x.odo)}</td></tr>
+ <tr><td colspan="3">${x.defects.length?'☒ I detect the following defects: '+esc(x.defects.join(', '))+(x.notes?' — '+esc(x.notes):''):'☒ I detect no defect or deficiency in this motor vehicle'+(x.notes?' — '+esc(x.notes):'')}</td></tr>
+ <tr><td>Driver: ${x.sig?`<img class="sig" src="${x.sig}" alt="">`:''}</td><td colspan="2">${x.defects.length?`${x.mech==='fixed'?'☒ Above defects corrected':x.mech==='ok'?'☒ Above defects need not be corrected for safe operation':'☐ Not yet signed off'} · Mechanic: ${esc(x.mechName)} ${esc(x.mechDate)} ${x.mechSig?`<img class="sig" src="${x.mechSig}" alt="">`:''}`:''}</td></tr></table>`).join('')}
+ <div style="margin-top:8px;font-size:8px;color:#a3121c">USE TIME STANDARD AT HOME TERMINAL · Printed from Daily Log v${VERSION}</div></div>`;}
+function printDays(days){days=days.filter(Boolean);$('#printArea').innerHTML=days.map(printPage).join('');document.body.classList.add('printing');setTimeout(()=>window.print(),150);}
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+
+// export
+async function share(blob,name){const file=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e.name==='AbortError')return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+const csv=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+function csvLogs(){const rows=[['Date','Driver','Units','Miles driving','Total mileage','Odo start','Odo end','Off duty hrs','Sleeper hrs','Driving hrs','On duty hrs','On duty total (D+ON)','B/L','Shipper','Signed','Changes']];
+ Object.keys(S.logs).sort().forEach(d=>{const L=S.logs[d],t=totals(d),h=m=>(m/60).toFixed(2);rows.push([d,S.settings.driver,L.units,L.miles,L.mileage,L.odoStart,L.odoEnd,h(t.OFF),h(t.SB),h(t.D),h(t.ON),h(t.D+t.ON),L.bl,L.shipper,L.sig?'Yes':'No',dayEvents(d).map(e=>`${fmtClock(e.t)} ${ST[e.s].a} ${e.loc}${e.note?' ('+e.note+')':''}`).join(' | ')]);});
+ share(new Blob([csv(rows)],{type:'text/csv'}),`daily-logs-${todayStr()}.csv`);}
+function csvFuel(){const rows=[['Date','Time','Truck','Odometer','Location','State','Station','Gallons','$/gal','Fuel total','DEF gal','DEF total','Paid with','Photos','Notes']];
+ [...S.fuel].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(f=>rows.push([f.date,f.time,f.unit,f.odo,f.loc,f.state,f.vendor,f.gallons,f.ppg,f.total,f.defGal,f.defTotal,f.pay,f.photoIds.length,f.notes]));
+ share(new Blob([csv(rows)],{type:'text/csv'}),`fuel-${todayStr()}.csv`);}
+function csvDvir(){const rows=[['Date','Time','Type','Truck','Trailer','Odometer','Defects','Notes','Mechanic status','Mechanic','Mechanic date']];
+ [...S.dvirs].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(x=>rows.push([x.date,x.time,x.type==='Pre'?'Pre-trip':'Post-trip',x.unit,x.trailer,x.odo,x.defects.join('; ')||'None',x.notes,x.defects.length?(x.mech==='fixed'?'Corrected':x.mech==='ok'?'Need not be corrected':'OPEN'):'',x.mechName,x.mechDate]));
+ share(new Blob([csv(rows)],{type:'text/csv'}),`inspections-${todayStr()}.csv`);}
+async function backup(){toast('Building backup…');const photos=await idb.all();share(new Blob([JSON.stringify({app:'dailylog',version:VERSION,at:new Date().toISOString(),data:S,photos})],{type:'application/json'}),`daily-log-backup-${todayStr()}.json`);}
+async function restore(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());}catch(e){return toast("That file isn't a Daily Log backup");}
+ if(!j||j.app!=='dailylog'||!j.data)return toast("That file isn't a Daily Log backup");
+ if(!confirm(`Replace everything on this device with the backup from ${new Date(j.at).toLocaleString()}?`))return;
+ await idb.clear();for(const[k,v]of Object.entries(j.photos||{}))await idb.put(k,v);localStorage.setItem(KEY,JSON.stringify(j.data));load();save();render();toast('Backup restored');}
+async function clearAll(demo){if(!confirm(demo?'Clear the demo data and start fresh?':'Erase ALL logs, inspections and receipts on this device? Make a backup first if you need it.'))return;
+ await idb.clear().catch(()=>{});S=blank();save();curDate=todayStr();view='log';render();welcome();}
+
+// ---------- demo ----------
+function fakeReceipt(f){const c=document.createElement('canvas');c.width=600;c.height=900;const x=c.getContext('2d');x.fillStyle='#d9d4c7';x.fillRect(0,0,600,900);x.save();x.translate(300,450);x.rotate(-0.03);x.translate(-300,-450);x.fillStyle='#fffdf6';x.fillRect(70,30,460,840);x.fillStyle='#222';x.textAlign='center';
+ x.font='bold 30px monospace';x.fillText(f.vendor.toUpperCase(),300,95);x.font='22px monospace';x.fillText(f.loc,300,130);x.fillText(`${f.date}  ${fmtClock(hm2min(f.time))}`,300,165);x.fillText('- - - - - - - - - - - - - -',300,200);x.textAlign='left';
+ const L=[['PUMP 07',''],['DIESEL #2 CLEAR',''],['GALLONS',f.gallons],['PRICE/GAL','$'+f.ppg],['FUEL SALE','$'+f.total],['',''],['TRUCK #',f.unit],['ODOMETER',f.odo],['PAID',f.pay.toUpperCase()]];
+ L.forEach((r,i)=>{x.fillText(r[0],100,250+i*42);x.textAlign='right';x.fillText(r[1],500,250+i*42);x.textAlign='left';});
+ x.textAlign='center';x.font='bold 26px monospace';x.fillText('TOTAL  $'+f.total,300,680);x.font='20px monospace';x.fillText('THANK YOU - DRIVE SAFE',300,740);x.fillStyle='#b91c1c';x.font='bold 28px monospace';x.fillText('*** DEMO RECEIPT ***',300,810);x.restore();
+ return c.toDataURL('image/jpeg',0.8);}
+async function loadDemo(){if(Object.keys(S.logs).length||S.fuel.length||S.dvirs.length)return toast('Demo only loads on an empty app');
+ const T=todayStr();Object.assign(S.settings,{driver:'Demo Driver',carrier:'Koch Excavating Co.',office:'Columbus, NE',terminal:'Columbus, NE',unit:'T-12',trailer:'P-4',lastLoc:'Columbus, NE',lastState:'NE',setup:true});
+ const days=[
+  [[0,'OFF','Columbus, NE'],[360,'ON','Columbus, NE','Pre-trip'],[375,'D','Columbus, NE'],[425,'ON','Schuyler, NE','Loading'],[460,'D','Schuyler, NE'],[545,'ON','Fremont, NE','Unloading'],[575,'D','Fremont, NE'],[665,'ON','Columbus, NE','Fuel'],[685,'OFF','Columbus, NE','Break'],[720,'D','Columbus, NE'],[775,'ON','Norfolk, NE','Loading'],[805,'D','Norfolk, NE'],[875,'ON','Columbus, NE','Unloading'],[905,'ON','Columbus, NE','Post-trip'],[920,'OFF','Columbus, NE']],
+  [[0,'OFF','Columbus, NE'],[330,'ON','Columbus, NE','Pre-trip'],[345,'D','Columbus, NE'],[420,'ON','Grand Island, NE','Loading'],[455,'D','Grand Island, NE'],[530,'ON','Columbus, NE','Unloading'],[560,'D','Columbus, NE'],[620,'ON','David City, NE','Unloading'],[650,'OFF','David City, NE','Break'],[680,'D','David City, NE'],[740,'ON','Columbus, NE','Shop / repair'],[830,'ON','Columbus, NE','Post-trip'],[845,'OFF','Columbus, NE']],
+  [[0,'OFF','Columbus, NE'],[375,'ON','Columbus, NE','Pre-trip'],[390,'D','Columbus, NE'],[450,'ON','Platte Center, NE','Loading'],[480,'D','Platte Center, NE'],[600,'ON','Sioux City, IA','Unloading'],[640,'ON','Sioux City, IA','Fuel'],[660,'D','Sioux City, IA'],[780,'OFF','Norfolk, NE','Break'],[810,'D','Norfolk, NE'],[870,'ON','Columbus, NE','Post-trip'],[890,'OFF','Columbus, NE']]];
+ const miles=[188,214,262];let odo=184120;
+ days.forEach((evs,i)=>{const d=addDays(T,i-3);const L=getLog(d,true);L.units='T-12 / P-4';L.events=evs.map(e=>({id:uid(),t:e[0],s:e[1],loc:e[2],note:e[3]||''}));L.miles=String(miles[i]);L.mileage=String(miles[i]);L.odoStart=String(odo);odo+=miles[i];L.odoEnd=String(odo);L.bl=['SC-44817','RK-20931','CC-71102'][i];L.shipper=['Sand — Schuyler pit','Crushed concrete','Rock — Platte Center'][i];L.demo=true;
+  S.dvirs.push({id:uid(),type:'Pre',date:d,time:min2hm(evs[1][0]),unit:'T-12',trailer:'P-4',odo:L.odoStart,defects:i===1?['Lights & reflectors']:[],notes:i===1?'Left pup marker light out':'',sig:null,mech:i===1?'fixed':'',mechName:i===1?'Shop':'',mechDate:i===1?d:'',mechSig:null,demo:true});
+  S.dvirs.push({id:uid(),type:'Post',date:d,time:min2hm(evs[evs.length-2][0]),unit:'T-12',trailer:'P-4',odo:L.odoEnd,defects:i===2?['Tires']:[],notes:i===2?'Pup right rear outside tire low, holding air':'',sig:null,mech:'',mechName:'',mechDate:'',mechSig:null,demo:true});});
+ const fu=[[-3,'11:05','Columbus, NE','NE','Hwy 30 Fuel Stop',184290,'61.842','3.459'],[-1,'10:40','Sioux City, IA','IA','Riverside Travel Plaza',184905,'64.105','3.389'],[-2,'14:15','Columbus, NE','NE','Hwy 30 Fuel Stop',184520,'38.220','3.479']];
+ for(const r of fu){const f={id:uid(),date:addDays(T,r[0]),time:r[1],unit:'T-12',odo:String(r[5]),loc:r[2],state:r[3],vendor:r[4],gallons:r[6],ppg:r[7],total:(num(r[6])*num(r[7])).toFixed(2),defGal:r[0]===-1?'2.5':'',defTotal:r[0]===-1?'9.98':'',pay:'Fuel card',notes:'',photoIds:[],demo:true};
+  const pid='p'+uid();await idb.put(pid,fakeReceipt(f));f.photoIds=[pid];S.fuel.push(f);}
+ S.demo=true;save();closeSheet();curDate=T;view='log';render();toast('Demo data loaded');}
+
+// ---------- first run ----------
+function welcome(){openSheet(`<h2>Driver Daily Log</h2><p class="mut">Your hours, inspections and fuel receipts in one place. Works with no signal — everything stays on this device.</p>
+ <label>Your name<input id="wN" autocomplete="name"></label><label>Carrier / company<input id="wC" placeholder="Company name"></label>
+ <div class="g2"><label>Truck #<input id="wU"></label><label>Trailer / pup #<input id="wT"></label></div>
+ <div class="actions" style="flex-direction:column"><button class="btn primary" onclick="finishWelcome()">Start my log</button><button class="btn" onclick="loadDemo()">Just looking — load demo data</button></div>`,null,null,true);}
+function finishWelcome(){Object.assign(S.settings,{driver:$('#wN').value.trim(),carrier:$('#wC').value.trim(),unit:$('#wU').value.trim(),trailer:$('#wT').value.trim(),setup:true});save();closeSheet();render();toast('All set — tap a duty status to start');}
+
+// ---------- boot ----------
+load();render();if(!S.settings.setup)welcome();
+setInterval(()=>{if(view==='log'&&!document.body.classList.contains('sheet')&&!(document.activeElement&&document.activeElement.matches('input,textarea,select'))){if(curDate>todayStr())curDate=todayStr();render();}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='log'&&!document.body.classList.contains('sheet'))render();});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
